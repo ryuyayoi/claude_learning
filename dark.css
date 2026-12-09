@@ -1,0 +1,12 @@
+/* 深色模式配色：通过 <html data-theme="dark"> 启用 */
+html[data-theme="dark"] {
+  --bg: #1c1f26;
+  --surface: #252932;
+  --text: #e3e6eb;
+  --muted: #9aa2b1;
+  --accent: #8fb0d6;
+  --accent-soft: #2d3a4d;
+  --border: #323744;
+  --header-bg: rgba(28, 31, 38, 0.85);
+  color-scheme: dark;
+}
