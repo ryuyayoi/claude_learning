@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>添加链接</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f7f5f2;
+      --surface: #ffffff;
+      --text: #3d4451;
+      --muted: #6b7280;
+      --accent: #4f75a3;
+      --border: #e3ded7;
+      --danger: #c0453f;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1f26;
+        --surface: #262a33;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --accent: #8fb3dc;
+        --border: #363b46;
+        --danger: #f08a84;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 48px 16px;
+    }
+    main { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 1.8rem; margin-bottom: 24px; }
+    form, #result {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    form { display: grid; gap: 12px; }
+    label { display: grid; gap: 4px; font-size: 0.9rem; color: var(--muted); }
+    input, select {
+      width: 100%;
+      font: inherit;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    input:focus-visible, select:focus-visible, button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    button {
+      font: inherit;
+      font-weight: 600;
+      padding: 10px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--surface);
+      cursor: pointer;
+    }
+    #error { color: var(--danger); font-size: 0.9rem; }
+    #error:empty { display: none; }
+    #result { margin-top: 24px; overflow-wrap: anywhere; }
+    #result[hidden] { display: none; }
+    h2 { font-size: 1.1rem; margin-bottom: 8px; }
+    dt { font-size: 0.85rem; color: var(--muted); }
+    dd { margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>添加链接</h1>
+
+    <form id="form">
+      <label>URL
+        <input id="url" name="url" required inputmode="url" placeholder="例如：developer.mozilla.org">
+      </label>
+      <label>标题
+        <input id="title" name="title" required maxlength="100" placeholder="例如：MDN Web 文档">
+      </label>
+      <label>分类
+        <select id="category" name="category" required>
+          <option value="">请选择分类</option>
+          <option>工作</option>
+          <option>学习</option>
+          <option>工具</option>
+          <option>娱乐</option>
+          <option>其他</option>
+        </select>
+      </label>
+      <p id="error" role="alert"></p>
+      <button type="submit">提交</button>
+    </form>
+
+    <section id="result" aria-live="polite" hidden>
+      <h2>已提交的内容</h2>
+      <dl>
+        <dt>URL</dt><dd id="result-url"></dd>
+        <dt>标题</dt><dd id="result-title"></dd>
+        <dt>分类</dt><dd id="result-category"></dd>
+      </dl>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('form');
+    const errorBox = document.getElementById('error');
+    const result = document.getElementById('result');
+
+    // 只接受 http/https，缺少协议时自动补上 https://
+    function normalizeUrl(input) {
+      const text = input.trim();
+      const hasScheme = /^[a-z][a-z0-9+.-]*:(?!\d)/i.test(text); // localhost:3000 不算协议
+      try {
+        const url = new URL(hasScheme ? text : 'https://' + text);
+        return ['http:', 'https:'].includes(url.protocol) ? url.href : null;
+      } catch {
+        return null;
+      }
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const url = normalizeUrl(form.elements.url.value);
+      const title = form.elements.title.value.trim();
+      const category = form.elements.category.value;
+
+      if (!url || !title) {
+        errorBox.textContent = !url ? '请输入有效的 http 或 https 网址。' : '请输入标题。';
+        result.hidden = true;
+        return;
+      }
+
+      errorBox.textContent = '';
+      // 用 textContent 写入用户输入，防止 HTML 注入
+      document.getElementById('result-url').textContent = url;
+      document.getElementById('result-title').textContent = title;
+      document.getElementById('result-category').textContent = category;
+      result.hidden = false;
+      form.reset();
+    });
+  </script>
+</body>
+</html>
